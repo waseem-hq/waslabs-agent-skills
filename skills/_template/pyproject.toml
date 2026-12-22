@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "{{PACKAGE_NAME}}"
+version = "0.1.0"
+description = "{{DESCRIPTION}}"
+readme = "SKILL.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.10",
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+"{{PACKAGE_NAME}}" = "{{MODULE_NAME}}:main"
+
+[tool.setuptools]
+package-dir = { "{{MODULE_NAME}}" = "src" }
+packages = ["{{MODULE_NAME}}"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]

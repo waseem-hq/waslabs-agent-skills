@@ -1,0 +1,36 @@
+{
+  "name": "{{SKILL_NAME}}",
+  "version": "0.1.0",
+  "description": "{{DESCRIPTION}}",
+  "entrypoint": {
+    "cli": "{{PACKAGE_NAME}}",
+    "module": "src/__init__.py",
+    "callable": "run"
+  },
+  "inputs": [
+    {
+      "name": "input",
+      "type": "path",
+      "required": true,
+      "description": "Path to the input file to process."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "type": "json",
+      "description": "Structured execution report."
+    }
+  ],
+  "runtime_dependencies": {
+    "python": ">=3.10",
+    "packages": [],
+    "system_binaries": []
+  },
+  "exit_codes": {
+    "0": "Success",
+    "2": "Invalid input or CLI usage error",
+    "3": "Security or path safety violation",
+    "6": "Unhandled runtime failure"
+  }
+}

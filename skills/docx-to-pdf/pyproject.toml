@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "waslabs-docx-to-pdf"
+version = "0.1.0"
+description = "Convert .docx and .doc Word documents to PDF via isolated headless LibreOffice."
+readme = "SKILL.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.10",
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+waslabs-docx-to-pdf = "waslabs_docx_to_pdf.cli:main"
+
+[tool.setuptools]
+package-dir = { "waslabs_docx_to_pdf" = "src" }
+packages = ["waslabs_docx_to_pdf"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]

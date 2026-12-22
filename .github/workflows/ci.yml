@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-typecheck-validate:
+    name: Lint, Typecheck & Validate Skills
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lint and typecheck tools
+        run: python -m pip install --upgrade pip ruff mypy
+
+      - name: Run Ruff lint
+        run: ruff check .
+
+      - name: Run Ruff format check
+        run: ruff format --check .
+
+      - name: Validate skill manifests and security hygiene
+        run: python3 scripts/validate_skills.py
+
+      - name: Typecheck scripts and all skills
+        run: |
+          mypy --strict scripts
+          for skill_dir in skills/*; do
+            if [ -d "$skill_dir/src" ] && [ "$(basename "$skill_dir")" != "_template" ]; then
+              echo "Typechecking $skill_dir/src"
+              mypy --strict "$skill_dir/src"
+            fi
+          done
+
+  test-skills:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Run template smoke test
+        run: pytest skills/_template/tests
+
+      - name: Run tests for every discovered skill
+        run: |
+          for skill_dir in skills/*; do
+            name="$(basename "$skill_dir")"
+            if [ "$name" = "_template" ] || [ ! -d "$skill_dir" ]; then
+              continue
+            fi
+            echo "=== Testing skill: $name ==="
+            if [ -f "$skill_dir/pyproject.toml" ]; then
+              python -m pip install -e "$skill_dir"
+            fi
+            pytest "$skill_dir/tests"
+          done
+
+      - name: Verify skill scaffolder end-to-end
+        run: |
+          tmp_skill="ci-smoke-temp-skill"
+          python3 scripts/new_skill.py "$tmp_skill" --description "Temporary CI scaffold check"
+          python3 scripts/validate_skills.py
+          pytest "skills/$tmp_skill/tests"
+          rm -rf "skills/$tmp_skill"
+
+  smoke-docx-to-pdf:
+    name: Smoke Test (docx-to-pdf with LibreOffice)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install LibreOffice Writer (headless)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-dejavu-core
+
+      - name: Install docx-to-pdf skill and pytest
+        run: |
+          python -m pip install --upgrade pip pytest
+          python -m pip install -e skills/docx-to-pdf
+
+      - name: Run docx-to-pdf test suite with LibreOffice available
+        run: pytest -v skills/docx-to-pdf/tests
+
+      - name: Run CLI smoke test and verify PDF output
+        run: |
+          out_pdf="$(mktemp -d)/smoke-sample.pdf"
+          waslabs-docx-to-pdf \
+            --input skills/docx-to-pdf/tests/fixtures/sample.docx \
+            --output "$out_pdf" \
+            --timeout 60 \
+            --json > /tmp/smoke-report.json
+          cat /tmp/smoke-report.json
+          python3 -c '
+          import json, pathlib, sys
+          report = json.loads(pathlib.Path("/tmp/smoke-report.json").read_text())
+          assert report["ok"] is True, report
+          pdf_path = pathlib.Path(report["output_path"])
+          data = pdf_path.read_bytes()
+          assert data.startswith(b"%PDF-"), "Output is not a valid PDF"
+          assert len(data) > 100, "Output PDF unexpectedly small"
+          print(f"Smoke test passed: {pdf_path} ({len(data)} bytes)")
+          '

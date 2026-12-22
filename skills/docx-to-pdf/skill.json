@@ -1,0 +1,70 @@
+{
+  "name": "docx-to-pdf",
+  "version": "0.1.0",
+  "description": "Convert local .docx and .doc Word documents into PDF files via isolated headless LibreOffice.",
+  "entrypoint": {
+    "cli": "waslabs-docx-to-pdf",
+    "module": "src/cli.py",
+    "callable": "main"
+  },
+  "inputs": [
+    {
+      "name": "input",
+      "flag": "--input",
+      "type": "path",
+      "required": true,
+      "extensions": [".docx", ".doc"],
+      "description": "Path to the source .docx or .doc document."
+    },
+    {
+      "name": "output",
+      "flag": "--output",
+      "type": "path",
+      "required": true,
+      "extensions": [".pdf"],
+      "description": "Destination path for the generated .pdf file."
+    },
+    {
+      "name": "timeout",
+      "flag": "--timeout",
+      "type": "number",
+      "required": false,
+      "default": 60,
+      "description": "Maximum LibreOffice execution time in seconds (1-600)."
+    },
+    {
+      "name": "json",
+      "flag": "--json",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Emit a structured JSON conversion report to stdout."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pdf_file",
+      "type": "file",
+      "media_type": "application/pdf",
+      "description": "Generated PDF document written atomically to the output path."
+    },
+    {
+      "name": "report",
+      "type": "json",
+      "description": "Structured execution report emitted to stdout when --json is enabled."
+    }
+  ],
+  "runtime_dependencies": {
+    "python": ">=3.10",
+    "packages": [],
+    "system_binaries": ["soffice"]
+  },
+  "exit_codes": {
+    "0": "Conversion succeeded",
+    "2": "Invalid input, unsupported extension, invalid timeout, or corrupt document",
+    "3": "Security violation (path traversal or unsafe symlink)",
+    "4": "Missing runtime dependency (LibreOffice soffice binary not found)",
+    "5": "Conversion timed out",
+    "6": "LibreOffice conversion failed or produced invalid PDF output"
+  }
+}
