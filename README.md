@@ -9,6 +9,7 @@ Every skill follows the cross-agent `SKILL.md` convention (compatible with **Cla
 | Skill | Version | Package / CLI | Description |
 | --- | --- | --- | --- |
 | [`docx-to-pdf`](skills/docx-to-pdf/SKILL.md) | `0.1.0` | `waslabs-docx-to-pdf` | Convert local `.docx`/`.doc` Word documents to `.pdf` using isolated headless LibreOffice with timeouts, atomic writes, and path-safety checks. |
+| [`repo-understanding`](skills/repo-understanding/SKILL.md) | `0.1.0` | `repo-understand` | Inspect any local GitHub repository statically and export an evidence-grounded dual-audience Markdown briefing with an embedded PNG architecture infographic. |
 
 ## Quickstart
 

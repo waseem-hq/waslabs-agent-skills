@@ -1,0 +1,73 @@
+{
+  "name": "repo-understanding",
+  "version": "0.1.0",
+  "description": "Inspect any local GitHub repository statically and export an evidence-grounded dual-audience Markdown briefing with an embedded PNG architecture infographic.",
+  "entrypoint": {
+    "cli": "repo-understand",
+    "module": "src/cli.py",
+    "callable": "main"
+  },
+  "inputs": [
+    {
+      "name": "repo",
+      "flag": "--repo",
+      "type": "path",
+      "required": true,
+      "description": "Path to the local repository directory to inspect."
+    },
+    {
+      "name": "out",
+      "flag": "--out",
+      "type": "path",
+      "required": true,
+      "extensions": [".md"],
+      "description": "Destination path for the generated Markdown briefing."
+    },
+    {
+      "name": "diagram",
+      "flag": "--diagram",
+      "type": "path",
+      "required": true,
+      "extensions": [".png"],
+      "description": "Destination path for the generated PNG architecture infographic."
+    },
+    {
+      "name": "json",
+      "flag": "--json",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "Emit a structured JSON execution report to stdout."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "brief_markdown",
+      "type": "file",
+      "media_type": "text/markdown",
+      "description": "Dual-audience Markdown briefing with embedded architecture diagram."
+    },
+    {
+      "name": "architecture_diagram",
+      "type": "file",
+      "media_type": "image/png",
+      "description": "Visual PNG infographic illustrating core repository elements."
+    },
+    {
+      "name": "report",
+      "type": "json",
+      "description": "Structured execution report emitted to stdout when --json is set."
+    }
+  ],
+  "runtime_dependencies": {
+    "python": ">=3.10",
+    "packages": [],
+    "system_binaries": []
+  },
+  "exit_codes": {
+    "0": "Repository analysis and report export succeeded",
+    "2": "Invalid CLI arguments, missing repository directory, or invalid output extension",
+    "3": "Security violation (path traversal or unsafe symlink)",
+    "6": "Unexpected analysis or rendering failure"
+  }
+}
